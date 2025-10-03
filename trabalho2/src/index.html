@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+    <title>MEDICOU</title>
+    <script src="service-worker.js"></script>
+
+    <style>
+         body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            height: 100vh;
+            padding-top: 70px;
+            margin-top: 100px;
+            background-image: url('planoDeFundojpg.jpg');
+            background-size: cover;
+            background-position: left;
+            background-repeat: no-repeat;
+        }
+
+        .div1 {
+            display: flex;
+            flex-direction: column;
+            margin: auto;
+            justify-content: center;    
+            width: 500px;
+            height: 450px;
+            background-color: rgba(183, 203, 152, 0.7);
+            border-radius: 5%;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>HORA DO MEDICAMENTO</h1>
+        <h2>Cuide da sua saúde. Tome os medimentos no horário correto</h2>
+    </header>
+    
+    <div class="div1">
+        <p onclick="carregarImagem('Almoço')"><img src="amoxilina.png" id="as"></p>
+        <!--<p onclick="carregarImagem('Jantar')"><img src="refluZero.png" id="losartana"></p>
+        <p onclick="carregarImagem('Outros')"><img src="tandrilax.png" id="outros"></p>-->
+        
+        <div id="detalhes"></div>
+        <p id="titulo">
+        <p id="hora"></p>
+        <p id="data"></p>
+        <p id="frase"></p>
+        <p id="diaTipo"></p>
+    </div>
+    </div>
+    
+    <script>
+        function trocar() {
+            const agora = new Date();
+            const hora = agora.getHours();
+            const minutos = agora.getMinutes().toString().padStart(2, "0");
+            const segundos = agora.getSeconds().toString().padStart(2, "0");
+            const opcoes = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dataFormatada = agora.toLocaleDateString("pt-BR", opcoes);
+            const diaSemana = agora.getDay();
+            let cor;
+            let mensagem;
+            let tipoDia;
+
+            if (hora >= 6 && hora < 12) {
+                imagem = "url('manha.jpg')" ;
+                mensagem = "Bom dia! ☀️";
+                frase = [
+                    "Acordaaaaaaa!",
+                    "Que tal um café? ☕",
+                    "Vamos começar o dia! 🌅"
+                ];
+
+            } else if (hora >= 12 && hora < 18) {
+                
+                mensagem = "Boa tarde! 😎";
+                frase = [
+                    "Hora do almoço! 🍽️",
+                    "Que tal um café? ☕",
+                    "Aproveite a tarde! 🌞"
+                ];
+            } else if (hora >= 18 && hora < 23) {
+               imagem = "url('')";
+                mensagem = "Boa noite! 🌙";
+                frase = [
+                    "Hora do jantar! 🍽️",
+                    "Relaxe e aproveite! 🌌",
+                    "Que tal um chá? 🍵"
+                ];
+            } else {
+                imagem = "url('madrugada.jpg')";
+                mensagem = "Hora de descansar! 😴";
+                frase = [
+                    "Durma bem! 🛌",
+                    "Boa noite! 🌙",
+                    "Sonhe com os anjos! 😇"
+                ];
+            }
+            if (diaSemana === 0 || diaSemana === 6) {
+                tipoDia = "final de semana! 🎉";
+            } else {
+                tipoDia = "dia útil! 💼";
+            }
+            document.body.style.backgroundImage = imagem;
+            document.getElementById("titulo").innerHTML = mensagem;
+            document.getElementById("data").innerHTML = "📅 " + dataFormatada;
+            document.getElementById("hora").innerHTML = "Agora são: " + hora + ":" + minutos + ":" + segundos;
+            document.getElementById("diaTipo").innerHTML = "Hoje é " + (diaSemana === 0 || diaSemana === 6 ? "final de semana! 🎉" : "dia útil! 💼");
+        }
+            let frase = [];
+            function trocarFrase() {
+                if (frase.length > 0) {
+                    const fraseAleatoria = frase[Math.floor(Math.random() * frase.length)];
+                    document.getElementById("frase").innerHTML = fraseAleatoria;
+                
+            }
+        }
+        trocar();
+        setInterval(trocar, 1000);
+        trocarFrase();
+        setInterval(trocarFrase, 5000); // Troca a frase a
+
+        //Função assíncrona para carregar detalhes do curso
+        //Declara uma função assíncrona chamada "carregarCurso" que recebe cada curso
+async function carregarImagem(imagem){
+    try{
+        document.getElementById("detalhes").innerHTML = "Carregando...";
+        //Faz uma requisição para obter o arquivo JSON correspondente ao curso
+        await new Promise(resolve => setTimeout(resolve, 2000));    
+        let mensagens = {
+            "Almoço": "A cada dose, eu ajudo meu corpo a vencer essa infecção. A amoxicilina não trabalha sozinha — eu estou junto nessa missão!",
+            "Jantar": "Seu corpo merece o tratamento completo. Sem pular, sem esquecer.Estou me curando com cada dose. Não vou parar agora!",
+            "Outros": "A disciplina de hoje é o bem-estar de amanhã.Mesmo nos dias difíceis, eu escolho cuidar de mim."
+            
+        };
+
+        document.getElementById("detalhes").innerHTML = mensagens[imagem];
+    }
+
+    catch(error){
+        console.error("Erro ao carregar detalhes das peças:", error);
+        document.getElementById("detalhes").innerHTML = "Erro ao carregar detalhes das peças.";
+    }
+}
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+           navigator.serviceWorker.register("service-worker.js")
+           .then (() => console.log("Service Worker registrado"))
+           .catch(err => console.log(" Erro no SW:", err));
+        }
+    </script>
+</body>
+</html>
